@@ -164,19 +164,15 @@
           const data = await getData("/src/data/colors.json");
           if (!queries.length) return (this.colors = data);
           const matches = data.filter((color) =>
-            queries.includes(this.getMinifiedColorName(color.name)),
+            queries.includes(color.name.toLowerCase().replaceAll(" ", "")),
           );
-          if (!matches.length) return (this.colors = data);
-          this.colors = matches;
+          this.colors = matches.length ? matches : data;
         },
         copyColorCode(color, key) {
           playAudio(this.copySound);
-          if (key === "name")
-            return copyText(this.getMinifiedColorName(color.name));
-          copyText(color[key]);
-        },
-        getMinifiedColorName(colorName) {
-          return colorName.toLowerCase().replaceAll(" ", "");
+          copyText(
+            key === "name" ? color.name.replaceAll(" ", "") : color[key],
+          );
         },
         audiosCatch(audios, minute = 1) {
           audiosCatch(audios, minute);
