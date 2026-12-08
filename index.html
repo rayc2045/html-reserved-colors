@@ -162,10 +162,18 @@
         },
         async loadColorData(queries) {
           const data = await getData("/src/data/colors.json");
-          if (!queries.length) return (this.colors = data);
-          const matches = data.filter((color) =>
-            queries.includes(color.name.toLowerCase().replaceAll(" ", "")),
-          );
+          if (!queries.length) {
+            this.colors = data;
+            return;
+          }
+          const normalizedQueries = new Set(
+              queries.map((q) => q.toLowerCase().trim()),
+            ),
+            matches = data.filter((color) =>
+              normalizedQueries.has(
+                color.name.toLowerCase().replaceAll(" ", ""),
+              ),
+            );
           this.colors = matches.length ? matches : data;
         },
         copyColorCode(color, key) {
