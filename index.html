@@ -151,14 +151,15 @@
         colors: [],
         copySound: new Audio("/assets/audios/modern-technology-select.wav"),
         async init() {
-          const colorQueries = getQueryParams().colors?.split(" ") ?? [];
-          const params = getQueryParams(),
-            colors = params.colors?.split(" ") ?? [],
-            isNFT = "NFT" in params;
+          const params = getQueryParams(window.location.href, {
+            arrayKeys: ["colors"],
+          });
+          const colors = params.colors ?? [];
+          const isNFT =
+            "NFT" in params && params.NFT !== "false" && params.NFT !== "0";
           await this.loadColorData(colors);
           if (isNFT) this.marketplaces = Object.keys(this.colors[0].url);
           this.isLoading = false;
-          // console.log(`${this.colors.length} colors, ${getRepeatedItem(this.colors).length} repeated`);
         },
         async loadColorData(queries) {
           const data = await getData("/src/data/colors.json");
@@ -167,13 +168,11 @@
             return;
           }
           const normalizedQueries = new Set(
-              queries.map((q) => q.toLowerCase().trim()),
-            ),
-            matches = data.filter((color) =>
-              normalizedQueries.has(
-                color.name.toLowerCase().replaceAll(" ", ""),
-              ),
-            );
+            queries.map((q) => q.toLowerCase().trim()),
+          );
+          const matches = data.filter((color) =>
+            normalizedQueries.has(color.name.toLowerCase().replaceAll(" ", "")),
+          );
           this.colors = matches.length ? matches : data;
         },
         copyColorCode(color, key) {
