@@ -157,6 +157,13 @@
           const colors = params.colors ?? [];
           const isNFT =
             "NFT" in params && params.NFT !== "false" && params.NFT !== "0";
+          // 當沒有查詢參數，自動加入 colors 參數
+          if (Object.keys(params).length === 0) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("colors", "");
+            // 更新瀏覽器網址列，且不會重新載入頁面
+            window.history.replaceState({}, "", url);
+          }
           await this.loadColorData(colors);
           if (isNFT) this.marketplaces = Object.keys(this.colors[0].url);
           this.isLoading = false;
