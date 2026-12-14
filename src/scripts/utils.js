@@ -88,13 +88,57 @@ export function copyText(text) {
   navigator.clipboard.writeText(text);
 }
 
-export function playAudio(audio, volume = 1) {
-  audio.currentTime = 0;
-  audio.volume = volume;
-  audio.play();
+let audioCtx = null;
+const audioBuffers = new Map();
+
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  return audioCtx;
 }
 
-export function audiosCatch(audios, minute = 1) {
-  audios.forEach((audio) => playAudio(audio, 0));
-  setTimeout(() => audiosCatch(audios, minute), minute * 60_000);
+export async function preloadSound(key, url) {
+  const ctx = getAudioContext();
+  if (!ctx || audioBuffers.has(key)) return; // 避免重複載入
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+    const arrayBuffer = await response.arrayBuffer();
+    const decodedBuffer = await ctx.decodeAudioData(arrayBuffer);
+    audioBuffers.set(key, decodedBuffer);
+  } catch (error) {
+    console.warn(`[SoundPlayer] 無法載入音效 "${key}":`, error);
+  }
+}
+
+export function playSound(key, volume = 1.0) {
+  const ctx = getAudioContext();
+  const buffer = audioBuffers.get(key);
+
+  if (!ctx || !buffer) return;
+
+  // 瀏覽器自動播放政策限制：必須在使用者互動後喚醒
+  if (ctx.state === "suspended") {
+    ctx.resume();
+  }
+
+  // 建立音源節點
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+
+  // 建立音量控制節點
+  const gainNode = ctx.createGain();
+  gainNode.gain.value = Math.max(0, Math.min(1, volume)); // 限制在 0~1 之間
+
+  // 連接節點：音源 -> 音量控制 -> 喇叭輸出
+  source.connect(gainNode);
+  gainNode.connect(ctx.destination);
+
+  source.start(0);
 }

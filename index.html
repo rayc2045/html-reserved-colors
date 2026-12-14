@@ -58,7 +58,6 @@
     class="grid-center"
     v-cloak
     @mounted="init"
-    @mousedown.once="audiosCatch([copySound], 3)"
     @dblclick="scrollTo(0, 0)"
     @contextmenu.prevent
     @selectstart.prevent
@@ -77,7 +76,7 @@
     >
       Current marketplace:&nbsp;
       <span
-        @click="changeCurrentMarketIndex"
+        @pointerdown="changeCurrentMarketIndex"
         title="Click to change the marketplace"
       >
         {{ marketplaces[marketIndex] }}
@@ -90,7 +89,7 @@
           class="color-display pointer"
           :style="`background-color: ${color.hex};`"
           title="Click to copy color name"
-          @click="copyColorCode(color, 'name')"
+          @pointerdown="copyColorCode(color, 'name')"
         ></div>
         <h1
           class="pointer"
@@ -101,7 +100,7 @@
             ''
           }`"
           title="Click to copy color name"
-          @click="copyColorCode(color, 'name')"
+          @pointerdown="copyColorCode(color, 'name')"
         >
           {{ color.name }}
           <a
@@ -118,7 +117,7 @@
         <div
           class="hex-section pointer"
           title="Click to copy HEX code"
-          @click="copyColorCode(color, 'hex')"
+          @pointerdown="copyColorCode(color, 'hex')"
         >
           <div class="title uppercase">HEX CODE</div>
           <div class="hex-value">{{ color.hex }}</div>
@@ -126,7 +125,7 @@
         <div
           class="rgb-section pointer"
           title="Click to copy RGB value"
-          @click="copyColorCode(color, 'rgb')"
+          @pointerdown="copyColorCode(color, 'rgb')"
         >
           <div class="title uppercase">RGB VALUE</div>
           <div class="rgb-value">{{ color.rgb }}</div>
@@ -140,9 +139,11 @@
         getQueryParams,
         getData,
         copyText,
-        playAudio,
-        audiosCatch,
+        preloadSound,
+        playSound,
       } from "/src/scripts/utils.js";
+
+      preloadSound("select", "/assets/audios/modern-technology-select.wav");
 
       createApp({
         isLoading: true,
@@ -183,13 +184,10 @@
           this.colors = matches.length ? matches : data;
         },
         copyColorCode(color, key) {
-          playAudio(this.copySound);
+          playSound("select");
           copyText(
             key === "name" ? color.name.replaceAll(" ", "") : color[key],
           );
-        },
-        audiosCatch(audios, minute = 1) {
-          audiosCatch(audios, minute);
         },
         changeCurrentMarketIndex() {
           if (this.marketIndex === this.marketplaces.length - 1)
